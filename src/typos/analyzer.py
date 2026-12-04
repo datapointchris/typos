@@ -236,7 +236,7 @@ class WindowReconstruction:
 
     @property
     def corrections(self) -> list[Correction]:
-        return [c for s in self.sessions for c in s.corrections]
+        return list(chain.from_iterable(s.corrections for s in self.sessions))
 
     @property
     def active_ns(self) -> int:
