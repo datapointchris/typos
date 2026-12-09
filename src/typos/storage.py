@@ -10,11 +10,13 @@ from typing import Any
 
 from typos.config import sessions_dir
 
-DATE_FROM_FILENAME = re.compile(r'(\d{4}-\d{2}-\d{2})\.jsonl$')
+# Applied with `fullmatch` to the whole name, so a renamed copy such as
+# `backup-2026-04-26.jsonl` carries no date, and `$` cannot admit a trailing newline.
+DATE_FROM_FILENAME = re.compile(r'(\d{4}-\d{2}-\d{2})\.jsonl')
 
 
 def parse_session_date(path: Path) -> dt.date | None:
-    m = DATE_FROM_FILENAME.search(path.name)
+    m = DATE_FROM_FILENAME.fullmatch(path.name)
     if m is None:
         return None
     return dt.date.fromisoformat(m.group(1))

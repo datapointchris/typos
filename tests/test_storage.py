@@ -47,6 +47,7 @@ def test_parse_session_date_extracts_iso_date() -> None:
     assert parse_session_date(Path('/x/sessions/2026-04-26.jsonl')) == dt.date(2026, 4, 26)
     assert parse_session_date(Path('/x/sessions/not-dated.jsonl')) is None
     assert parse_session_date(Path('/x/sessions/2026-04-26-extra.jsonl')) is None
+    assert parse_session_date(Path('/x/sessions/backup-2026-04-26.jsonl')) is None
 
 
 def test_the_window_includes_the_since_date_and_excludes_the_until_date(dated_sessions: list[str]) -> None:
