@@ -198,10 +198,13 @@ def bigram_stats(*sessions: Reconstruction) -> dict[str, BigramStats]:
 def kth_smallest(sorted_runs: Sequence[array[int]], k: int) -> int:
     """The k-th smallest value, counting from 0, across runs that are each ascending.
 
-    It bisects the range of values, counting how many in each run fall at or below the
-    midpoint, so it holds nothing beyond the runs. Sorting them together, as
-    `statistics.median` would, copies every interval of the window into a Python int.
+    One run holds its answer at position k. Across several, it bisects the range of values,
+    counting how many in each run fall at or below the midpoint, so it holds nothing beyond
+    the runs. Sorting them together, as `statistics.median` would, copies every interval of
+    the window into a Python int.
     """
+    if len(sorted_runs) == 1:
+        return sorted_runs[0][k]
     lo = min(run[0] for run in sorted_runs if run)
     hi = max(run[-1] for run in sorted_runs if run)
     while lo < hi:
