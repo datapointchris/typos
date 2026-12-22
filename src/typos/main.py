@@ -27,9 +27,9 @@ from typos.storage import iter_events
 from typos.storage import list_session_files
 from typos.window import Since
 from typos.window import Until
+from typos.window import comparison_openings
 from typos.window import described
 from typos.window import resolved
-from typos.window import window_end
 
 
 def per_session_events(since: dt.date | None = None, until: dt.date | None = None) -> Iterator[Iterator[dict]]:
@@ -46,19 +46,6 @@ def reconstruct_files(files: Iterable[Path]) -> dict[Path, Reconstruction]:
 def window_between(reconstructed: dict[Path, Reconstruction], since: dt.date | None, until: dt.date | None) -> WindowReconstruction:
     """The sessions among `reconstructed` whose files are dated in `[since, until)`."""
     return WindowReconstruction([reconstructed[path] for path in files_between(reconstructed, since, until)])
-
-
-def wpm_windows(reconstructed: dict[Path, Reconstruction], until: dt.date | None) -> tuple[float | None, float | None]:
-    """Active-time WPM over the 7 and 30 days before `until`, or through today when it is None.
-
-    `until` is the exclusive last day `resolved` returns, so both windows end where the read does.
-    `reconstructed` has to reach back the 30 days. A window with no active typing time is None.
-    """
-    anchor = until or window_end()
-    return (
-        window_between(reconstructed, anchor - dt.timedelta(days=7), until).wpm(),
-        window_between(reconstructed, anchor - dt.timedelta(days=30), until).wpm(),
-    )
 
 
 def format_wpm(wpm: float | None) -> str:
@@ -161,15 +148,12 @@ def report_cmd(
       typos report --since 14d --until 7d   the week before last, to compare with this one
     """
     cutoff, until_cutoff = resolved(since, until, dt.datetime.now().astimezone())
-    anchor = until_cutoff or window_end()
-    cutoff_7d = anchor - dt.timedelta(days=7)
-    cutoff_14d = anchor - dt.timedelta(days=14)
-    cutoff_30d = anchor - dt.timedelta(days=30)
+    opens = comparison_openings(until_cutoff)
 
     # Every window below ends by until_cutoff and opens no earlier than the
-    # earlier of cutoff and cutoff_30d. So each file in that span is read and
-    # reconstructed once, and each window selects its sessions from that read.
-    files = list_session_files(since=None if cutoff is None else min(cutoff, cutoff_30d), until=until_cutoff)
+    # earliest of cutoff and the comparison openings. So each file in that span is
+    # read and reconstructed once, and each window selects its sessions from that read.
+    files = list_session_files(since=None if cutoff is None else min(cutoff, *opens), until=until_cutoff)
     sessions = files_between(files, cutoff, until_cutoff)
     if not sessions:
         stderr_console.print(
@@ -183,9 +167,9 @@ def report_cmd(
     stats = window.bigram_stats()
     scores = damage_scores(stats)
 
-    current_week = window_between(reconstructed, cutoff_7d, until_cutoff)
-    prior_week = window_between(reconstructed, cutoff_14d, cutoff_7d)
-    wpm_7d, wpm_30d = wpm_windows(reconstructed, until_cutoff)
+    current_week = window_between(reconstructed, opens.week, until_cutoff)
+    prior_week = window_between(reconstructed, opens.prior_week, opens.week)
+    month = window_between(reconstructed, opens.month, until_cutoff)
     var_current = current_week.iki_variance()
     var_prior = prior_week.iki_variance()
 
@@ -195,8 +179,8 @@ def report_cmd(
     console.print(f'  total chars:  {window.chars:,}')
     console.print(f'  bigrams:      {len(stats):,}')
     console.print(f'  corrections:  {len(window.corrections)}')
-    console.print(f'  WPM (7d):     {format_wpm(wpm_7d)}')
-    console.print(f'  WPM (30d):    {format_wpm(wpm_30d)}')
+    console.print(f'  WPM (7d):     {format_wpm(current_week.wpm())}')
+    console.print(f'  WPM (30d):    {format_wpm(month.wpm())}')
     console.print(f'  IKI variance: {format_iki_variance(var_current, var_prior)}')
     console.print()
 

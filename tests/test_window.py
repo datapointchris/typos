@@ -8,6 +8,7 @@ import time
 import pytest
 import typer
 
+from typos.window import comparison_openings
 from typos.window import resolved
 
 NOW = dt.datetime(2026, 10, 18, 14, 0, tzinfo=dt.timezone(dt.timedelta(hours=-4)))
@@ -56,3 +57,12 @@ def test_each_form_resolves_to_the_days_it_touches(since, until, first, last) ->
 def test_a_value_naming_no_range_is_a_usage_error(since, until) -> None:
     with pytest.raises(typer.BadParameter):
         resolved(since, until, NOW)
+
+
+def test_the_comparison_windows_end_at_until_and_otherwise_at_today() -> None:
+    through_june = comparison_openings(dt.date(2026, 7, 1))
+    assert through_june.week == dt.date(2026, 6, 24)
+    assert through_june.prior_week == dt.date(2026, 6, 17)
+    assert through_june.month == dt.date(2026, 6, 1)
+
+    assert comparison_openings(None).week == dt.date.today() - dt.timedelta(days=6)

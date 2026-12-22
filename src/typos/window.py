@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 from typing import Annotated
+from typing import NamedTuple
 
 import typer
 
@@ -101,6 +102,27 @@ def resolved(
 def window_end(today: dt.date | None = None) -> dt.date:
     """The exclusive edge of a window that runs through today, which is tomorrow."""
     return (today or dt.date.today()) + dt.timedelta(days=1)
+
+
+class ComparisonOpenings(NamedTuple):
+    """The first day of each fixed window a report compares, whatever `--since` says.
+
+    The week and the month both close where the read does. The prior week closes where the week opens.
+    """
+
+    week: dt.date
+    prior_week: dt.date
+    month: dt.date
+
+
+def comparison_openings(last: dt.date | None) -> ComparisonOpenings:
+    """The openings for a read that ends at `last`, the exclusive day `resolved` returns."""
+    closing = last or window_end()
+    return ComparisonOpenings(
+        week=closing - dt.timedelta(days=7),
+        prior_week=closing - dt.timedelta(days=14),
+        month=closing - dt.timedelta(days=30),
+    )
 
 
 def described(first: dt.date | None, last: dt.date | None) -> str:
