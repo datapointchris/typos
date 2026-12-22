@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime as dt
 from collections import Counter
 from collections.abc import Iterable
+from typing import Annotated
 
 import typer
 from rich.console import Console
@@ -89,6 +90,8 @@ stderr_console = Console(stderr=True)
 CHECK_CAPTURE_PANEL = 'Check capture'
 READ_TYPING_PANEL = 'Read your typing'
 
+Top = Annotated[int, typer.Option('--top', help='Rows to show in each list.')]
+
 
 def version_callback(asked: bool) -> None:
     """Print `typos <version>`, with the commit after it for a git install, and exit."""
@@ -127,7 +130,7 @@ def status_cmd() -> None:
 
 @typos_app.command('report', rich_help_panel=READ_TYPING_PANEL)
 def report_cmd(
-    top: int = typer.Option(10, '--top', help='Number of bigrams to show.'),
+    top: Top = 10,
     since: Since = None,
     until: Until = None,
 ) -> None:
@@ -224,7 +227,7 @@ def report_cmd(
 
 @typos_app.command('problems', rich_help_panel=READ_TYPING_PANEL)
 def problems_cmd(
-    top: int = typer.Option(10, '--top', help='Number of items to show.'),
+    top: Top = 10,
     since: Since = None,
     until: Until = None,
     raw: bool = typer.Option(False, '--raw', help='Show the keys deleted and retyped in each word, not its rate.'),
