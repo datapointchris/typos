@@ -237,6 +237,7 @@ def test_trailing_word_extracts_to_whitespace() -> None:
     assert trailing_word('the cat sat') == 'sat'
     assert trailing_word('hello\nworld') == 'world'
     assert trailing_word('foo\tbar') == 'bar'
+    assert trailing_word('10\u00a0km') == 'km'
     assert trailing_word('') == ''
     assert trailing_word('one ') == ''
 

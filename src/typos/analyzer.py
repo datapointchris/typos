@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from dataclasses import field
 from itertools import chain
+from itertools import groupby
 from itertools import pairwise
 
 SPECIAL_TO_CHAR = {
@@ -95,14 +96,24 @@ def normalize_key(key: str) -> str | None:
     return None
 
 
+def ends_word(char: str) -> bool:
+    """Whether typing `char` ends the word before it, as any whitespace does, a no-break space included."""
+    return char.isspace()
+
+
 def trailing_word(chars: Sequence[str]) -> str:
-    """Return the contiguous run of non-whitespace chars at the end of `chars`."""
+    """The word still being typed at the end of `chars`, or '' where the last one ended."""
     word: list[str] = []
     for c in reversed(chars):
-        if c in ' \n\t':
+        if ends_word(c):
             break
         word.append(c)
     return ''.join(reversed(word))
+
+
+def typed_words(text: str) -> Iterator[str]:
+    """Each word of `text`, in the order typed."""
+    return (''.join(run) for ended, run in groupby(text, key=ends_word) if not ended)
 
 
 def reconstruct(events: Iterable[dict]) -> Reconstruction:
@@ -152,7 +163,7 @@ def reconstruct(events: Iterable[dict]) -> Reconstruction:
         if char is None:
             flush()
             continue
-        if pending_deletions and char in ' \n\t':
+        if pending_deletions and ends_word(char):
             # Word boundary while a correction is in flight — finalize the
             # correction against the word being typed BEFORE the boundary
             # char joins the buffer. Otherwise trailing_word reads the empty
@@ -341,7 +352,7 @@ def damage_deltas(
 
 def mistyped_words(text: str, corrections: list[Correction]) -> list[WordMisstats]:
     """Aggregate corrections by the word being typed when they fired."""
-    word_counts = Counter(text.split())
+    word_counts = Counter(typed_words(text))
     correction_counts = Counter(c.word_context for c in corrections if c.word_context)
 
     out: list[WordMisstats] = []
