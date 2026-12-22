@@ -265,10 +265,6 @@ class WindowReconstruction:
         return mistyped_words('\n'.join(s.text for s in self.sessions), self.corrections)
 
 
-def reconstruct_sessions(sessions: Iterable[Iterable[dict]]) -> WindowReconstruction:
-    return WindowReconstruction(sessions=[reconstruct(events) for events in sessions])
-
-
 def damage_scores(stats: dict[str, BigramStats]) -> list[DamageScore]:
     runs = [bg.ikis_ns for bg in stats.values()]
     if not any(runs):

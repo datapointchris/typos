@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import datetime as dt
 from collections import Counter
-from collections.abc import Iterable
-from collections.abc import Iterator
-from pathlib import Path
 
 import typer
 from rich.console import Console
@@ -12,40 +9,20 @@ from rich.table import Table
 
 from typos import installed_commit
 from typos import tool_version
-from typos.analyzer import Reconstruction
-from typos.analyzer import WindowReconstruction
 from typos.analyzer import damage_deltas
 from typos.analyzer import damage_scores
 from typos.analyzer import display_bigram
-from typos.analyzer import reconstruct
-from typos.analyzer import reconstruct_sessions
 from typos.analyzer import variance_ns_to_ms
 from typos.config import data_dir
+from typos.reconstructed_sessions import read_sessions
+from typos.reconstructed_sessions import window_between
 from typos.storage import days_active
-from typos.storage import files_between
-from typos.storage import iter_events
 from typos.storage import list_session_files
 from typos.window import Since
 from typos.window import Until
 from typos.window import comparison_openings
 from typos.window import described
 from typos.window import resolved
-
-
-def per_session_events(since: dt.date | None = None, until: dt.date | None = None) -> Iterator[Iterator[dict]]:
-    """Yield one stream of events per session file within the given window."""
-    for path in list_session_files(since=since, until=until):
-        yield iter_events(path)
-
-
-def reconstruct_files(files: Iterable[Path]) -> dict[Path, Reconstruction]:
-    """Read and reconstruct each session file once, keyed by its path, in the order given."""
-    return {path: reconstruct(iter_events(path)) for path in files}
-
-
-def window_between(reconstructed: dict[Path, Reconstruction], since: dt.date | None, until: dt.date | None) -> WindowReconstruction:
-    """The sessions among `reconstructed` whose files are dated in `[since, until)`."""
-    return WindowReconstruction([reconstructed[path] for path in files_between(reconstructed, since, until)])
 
 
 def format_wpm(wpm: float | None) -> str:
@@ -148,13 +125,7 @@ def report_cmd(
       typos report --since 14d --until 7d   the week before last, to compare with this one
     """
     cutoff, until_cutoff = resolved(since, until, dt.datetime.now().astimezone())
-    opens = comparison_openings(until_cutoff)
-
-    # Every window below ends by until_cutoff and opens no earlier than the
-    # earliest of cutoff and the comparison openings. So each file in that span is
-    # read and reconstructed once, and each window selects its sessions from that read.
-    files = list_session_files(since=None if cutoff is None else min(cutoff, *opens), until=until_cutoff)
-    sessions = files_between(files, cutoff, until_cutoff)
+    sessions = list_session_files(since=cutoff, until=until_cutoff)
     if not sessions:
         stderr_console.print(
             f'[yellow]no sessions in window ({described(cutoff, until_cutoff)}); '
@@ -162,7 +133,11 @@ def report_cmd(
         )
         return
 
-    reconstructed = reconstruct_files(files)
+    # Every window below ends by until_cutoff and opens no earlier than the
+    # earliest of cutoff and the comparison openings. So each file in that span is
+    # read and reconstructed once, and each window selects its sessions from that read.
+    opens = comparison_openings(until_cutoff)
+    reconstructed = read_sessions(None if cutoff is None else min(cutoff, *opens), until_cutoff)
     window = window_between(reconstructed, cutoff, until_cutoff)
     stats = window.bigram_stats()
     scores = damage_scores(stats)
@@ -255,7 +230,7 @@ def problems_cmd(
       typos problems --since 30d      the same words over a month, for a steadier ranking
     """
     cutoff, until_cutoff = resolved(since, until, dt.datetime.now().astimezone())
-    window = reconstruct_sessions(per_session_events(since=cutoff, until=until_cutoff))
+    window = window_between(read_sessions(cutoff, until_cutoff), cutoff, until_cutoff)
     corrections = window.corrections
     if not corrections:
         stderr_console.print(

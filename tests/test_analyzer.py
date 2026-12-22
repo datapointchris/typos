@@ -6,13 +6,13 @@ from array import array
 from pathlib import Path
 
 from typos.analyzer import DamageScore
+from typos.analyzer import WindowReconstruction
 from typos.analyzer import bigram_stats
 from typos.analyzer import damage_deltas
 from typos.analyzer import damage_scores
 from typos.analyzer import median_of_sorted
 from typos.analyzer import mistyped_words
 from typos.analyzer import reconstruct
-from typos.analyzer import reconstruct_sessions
 from typos.analyzer import trailing_word
 from typos.analyzer import variance_ns_to_ms
 from typos.storage import iter_events
@@ -22,6 +22,10 @@ FIXTURE = Path(__file__).parent / 'fixtures' / 'sample-session.jsonl'
 
 def event(key: str, ts: int, mode: str = 'i') -> dict:
     return {'key': key, 'ts_ns': ts, 'mode': mode, 'bufpath': '/x'}
+
+
+def reconstruct_sessions(sessions: list[list[dict]]) -> WindowReconstruction:
+    return WindowReconstruction([reconstruct(events) for events in sessions])
 
 
 def test_reconstruct_simple_typing() -> None:
