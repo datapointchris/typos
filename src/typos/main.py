@@ -73,16 +73,15 @@ the bigrams costing you the most time, and the top words beneath them. Reach for
 
 Examples:
 
-  typos status               confirm capture is writing sessions
-
-  typos report               the weekly read: totals, slow bigrams, mistyped words
-
-  typos report --since 30d   the same read over a month
-
-  typos problems --raw       the exact wrong-for-right keys behind each word
+```text
+typos status               confirm capture is writing sessions
+typos report               the weekly read
+typos report --since 30d   the same read over a month
+typos problems --raw       the wrong-for-right keys behind each word
+```
 """
 
-typos_app = typer.Typer(no_args_is_help=True, help=ROOT_HELP)
+typos_app = typer.Typer(no_args_is_help=True, help=ROOT_HELP, rich_markup_mode='markdown')
 console = Console()
 # Empty states and other diagnostics, so stdout carries only what a command reports.
 stderr_console = Console(stderr=True)
@@ -121,7 +120,9 @@ def status_cmd() -> None:
 
     Examples:
 
-      typos status    confirm capture is writing sessions, and where they live
+    ```text
+    typos status    confirm capture is writing sessions, and where they live
+    ```
     """
     sessions = list_session_files()
     console.print(f'data dir: {data_dir()}')
@@ -139,15 +140,15 @@ def report_cmd(
 ) -> None:
     """Show typing report — totals and top damaging bigrams.
 
-    The 7-day and 30-day WPM, the variance and the weekly deltas end where --until does.
+    The 7-day and 30-day WPM, the variance and the weekly deltas end where `--until` does.
 
     Examples:
 
-      typos report                          today and the 7 days before it
-
-      typos report --since 30d --top 20     a month's slow bigrams, past the first 10
-
-      typos report --since 15d --until 8d   the 8 days before those, to compare
+    ```text
+    typos report                          today and the 7 days before it
+    typos report --since 30d --top 20     a month, with longer lists
+    typos report --since 15d --until 8d   the 8 days before those, to compare
+    ```
     """
     cutoff, until_cutoff = resolved(since, until, dt.datetime.now().astimezone())
     sessions = list_session_files(since=cutoff, until=until_cutoff)
@@ -235,17 +236,17 @@ def problems_cmd(
     until: Until = None,
     raw: bool = typer.Option(False, '--raw', help='Show the keys deleted and retyped in each word, not its rate.'),
 ) -> None:
-    """Show your most-mistyped words (or raw correction pairs with --raw).
+    """Show your most-mistyped words (or raw correction pairs with `--raw`).
 
     A word's rate is the share of the times you typed it that you then corrected.
 
     Examples:
 
-      typos problems                  the words you correct most often this week
-
-      typos problems --raw            the exact wrong-for-right keys behind those words
-
-      typos problems --since 30d      the same words over a month, for a steadier ranking
+    ```text
+    typos problems               the words you correct most often this week
+    typos problems --raw         the wrong-for-right keys behind those words
+    typos problems --since 30d   a month of words, for a steadier ranking
+    ```
     """
     cutoff, until_cutoff = resolved(since, until, dt.datetime.now().astimezone())
     window = window_between(read_sessions(cutoff, until_cutoff), cutoff, until_cutoff)
