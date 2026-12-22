@@ -21,6 +21,7 @@ from typos.config import data_dir
 from typos.reconstructed_sessions import read_sessions
 from typos.reconstructed_sessions import window_between
 from typos.storage import days_active
+from typos.storage import last_written
 from typos.storage import list_session_files
 from typos.window import Since
 from typos.window import Until
@@ -113,9 +114,10 @@ def root(
 
 @typos_app.command('status', rich_help_panel=CHECK_CAPTURE_PANEL)
 def status_cmd() -> None:
-    """Show data location, session count, and latest session file.
+    """Show data location, session count, and when a key was last written.
 
-    A latest session dated today means capture is writing while you type.
+    Type in a buffer under watch_dirs, then run this. A last write from that moment means capture is
+    working. The file is named for the day Neovim was opened, so an older date in its name is no fault.
 
     Examples:
 
@@ -124,8 +126,9 @@ def status_cmd() -> None:
     sessions = list_session_files()
     console.print(f'data dir: {data_dir()}')
     console.print(f'sessions: {len(sessions)}')
-    if sessions:
-        console.print(f'latest:   {sessions[-1].name}')
+    if latest := last_written(sessions):
+        path, at = latest
+        console.print(f'latest:   {path.name}, last written {at:%Y-%m-%d %H:%M %Z}')
 
 
 @typos_app.command('report', rich_help_panel=READ_TYPING_PANEL)

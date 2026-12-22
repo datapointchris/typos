@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ import pytest
 from typos.storage import append_event
 from typos.storage import days_active
 from typos.storage import iter_events
+from typos.storage import last_written
 from typos.storage import list_session_files
 from typos.storage import parse_session_date
 
@@ -58,6 +60,19 @@ def test_the_window_includes_the_since_date_and_excludes_the_until_date(dated_se
 def test_until_alone_excludes_its_own_date(dated_sessions: list[str]) -> None:
     found = list_session_files(until=dt.date(2026, 6, 22))
     assert [p.stem for p in found] == ['2026-06-20', '2026-06-21']
+
+
+def test_the_last_written_file_is_the_newest_by_write_time_not_by_name(dated_sessions: list[str]) -> None:
+    files = list_session_files()
+    for path in files:
+        os.utime(path, (1_000, 1_000))
+    os.utime(files[1], (2_000, 2_000))
+
+    latest = last_written(files)
+    assert latest is not None
+    path, at = latest
+    assert path.stem == '2026-06-21'
+    assert at.timestamp() == 2_000
 
 
 def test_days_active_honors_the_window(dated_sessions: list[str]) -> None:

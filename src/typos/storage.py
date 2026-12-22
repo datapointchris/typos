@@ -49,6 +49,19 @@ def files_between(files: Iterable[Path], since: dt.date | None, until: dt.date |
     return out
 
 
+def last_written(files: Iterable[Path]) -> tuple[Path, dt.datetime] | None:
+    """The session file written most recently and when, on this machine's clock, or None with no files.
+
+    The plugin names a file for the day Neovim loaded it and appends every key to that file. So a
+    file dated days ago may be the one capture is writing now, and only its write time says so.
+    """
+    written = [(path.stat().st_mtime, path) for path in files]
+    if not written:
+        return None
+    at, path = max(written)
+    return path, dt.datetime.fromtimestamp(at).astimezone()
+
+
 def iter_events(path: Path) -> Iterator[dict[str, Any]]:
     # errors='replace' keeps one malformed byte from ending the read. The plugin
     # writes only valid UTF-8, but a file edited by hand or written by another

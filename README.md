@@ -49,7 +49,7 @@ uv tool install git+https://github.com/datapointchris/typos  # the CLI
 # add the spec above to your Neovim config, with watch_dirs naming where you write
 nvim ~/writing/first-draft.md   # type a few lines; the first key creates the log
 :TyposStatus                    # inside Neovim: auto (on here), and events above 0
-typos status                    # the data dir the CLI reads; latest is today's file
+typos status                    # the data dir the CLI reads; last written is just now
 typos report                    # your keys back, counted and timed
 ```
 
@@ -91,7 +91,7 @@ per watched directory.
 ## The `typos` CLI
 
 ```bash
-typos status               # where the CLI reads, how many day files, and the latest
+typos status               # where the CLI reads, how many day files, and when a key was last written
 typos report               # the weekly read: totals, WPM, rhythm, damaging bigrams, mistyped words
 typos report --since 30d   # the same read over a month
 typos problems --raw       # the deleted and retyped keys behind a word the report flagged
