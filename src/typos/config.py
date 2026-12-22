@@ -14,6 +14,11 @@ def state_home() -> Path:
     return Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local' / 'state')
 
 
+def cache_dir() -> Path:
+    """Where the CLI keeps what it can recompute from the sessions, so deleting it costs only time."""
+    return Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'typos'
+
+
 def data_dir() -> Path:
     """Where sessions are written and read.
 

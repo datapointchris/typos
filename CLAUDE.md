@@ -17,7 +17,9 @@ while the buffer is under a configured `watch_dirs` entry, overridden per sessio
 `:TyposOff` and `:TyposAuto`. There is no daemon. The analysis layer is `src/typos/`. The CLI
 in `main.py` gets a window's sessions from `reconstructed_sessions.py`, which reads each file
 through `storage.py` and passes its events to `analyzer.py`. A new command that analyzes typing
-starts from the same module. The analyzer imports neither `storage` nor `config` and reads no
+starts from the same module. The exception is a window that needs only its WPM, as the days behind
+the report's 30-day line do. `cached_session_totals.py` answers that from the character count and
+active time it keeps for each file. The analyzer imports neither `storage` nor `config` and reads no
 file, and `storage.py` holds no analysis logic. Storage is the boundary: it is the only module in
 `src/typos/` that opens a session file, so anything there that needs raw events goes through it.
 
@@ -26,6 +28,9 @@ file, and `storage.py` holds no analysis logic. Storage is the boundary: it is t
 - Default: `$XDG_STATE_HOME/typos/sessions/YYYY-MM-DD.jsonl` (fallback `~/.local/state/typos`)
 - Override: `TYPOS_DATA_DIR` env var. Both Lua plugin and Python CLI honor it.
 - Format: one JSON object per line.
+- Cache: `$XDG_CACHE_HOME/typos/session-totals.json` (fallback `~/.cache/typos`). An entry counts
+  only while its file's content hash matches, because capture may still append to an old file. The
+  whole cache is dropped when the code that computes the totals changes.
 
 ### Event schema
 

@@ -226,6 +226,28 @@ def median_of_sorted(sorted_runs: Sequence[array[int]]) -> float:
 
 
 @dataclass
+class TypingTotals:
+    """The characters typed and the time spent typing them, which add up across sessions."""
+
+    chars: int
+    active_ns: int
+
+    def __add__(self, other: TypingTotals) -> TypingTotals:
+        return TypingTotals(self.chars + other.chars, self.active_ns + other.active_ns)
+
+    def wpm(self) -> float | None:
+        """Active-time WPM: chars/5 over burst minutes.
+
+        None when the sessions hold no active typing time, so an empty window reads apart from a
+        measured zero.
+        """
+        if self.active_ns == 0:
+            return None
+        minutes = self.active_ns / 1_000_000_000 / 60
+        return (self.chars / 5) / minutes
+
+
+@dataclass
 class WindowReconstruction:
     """Every session file in a window, each reconstructed on its own.
 
@@ -250,17 +272,11 @@ class WindowReconstruction:
         """Time spent inside typing bursts, with every pause over `BURST_THRESHOLD_NS` left out."""
         return sum(sum(burst_ikis(s.typed_at_ns)) for s in self.sessions)
 
-    def wpm(self) -> float | None:
-        """Active-time WPM: chars/5 over burst minutes.
+    def totals(self) -> TypingTotals:
+        return TypingTotals(chars=self.chars, active_ns=self.active_ns)
 
-        None when the sessions hold no active typing time, so an empty window reads apart from a
-        measured zero.
-        """
-        active_ns = self.active_ns
-        if active_ns == 0:
-            return None
-        minutes = active_ns / 1_000_000_000 / 60
-        return (self.chars / 5) / minutes
+    def wpm(self) -> float | None:
+        return self.totals().wpm()
 
     def iki_variance(self) -> float | None:
         """Population variance of typing-burst IKIs (ns²), pooled across sessions.

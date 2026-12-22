@@ -155,6 +155,11 @@ Readers ignore keys they do not know, so a field can be added without breaking a
 The log holds no buffer contents and no window, tab or split. The keystrokes still reconstruct what
 you typed, which is how the analyzer finds words, so the log is as private as the prose.
 
+`report` keeps the character count and active typing time of older day files in
+`$XDG_CACHE_HOME/typos/session-totals.json`, falling back to `~/.cache/typos`. Its 30-day WPM then
+needs no second parse of a file that has not changed. The cache holds none of the text you typed,
+and deleting it costs only the time to compute it again.
+
 The log is JSONL rather than SQLite because both kinds of analysis stay one command. Bulk analysis
 is a `jq` pipeline, and incremental analysis is `tail -f`. Both lines read the default location,
 and `typos status` prints yours:

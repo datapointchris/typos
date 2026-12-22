@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
 import json
 import re
 from collections.abc import Iterable
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from typing import BinaryIO
 
 from typos.config import sessions_dir
 
@@ -67,11 +69,21 @@ def last_written(files: Iterable[Path]) -> tuple[Path, dt.datetime] | None:
     return path, dt.datetime.fromtimestamp(at).astimezone()
 
 
+def read_content(path: Path) -> bytes:
+    """A session file whole, for a caller that must identify the same bytes it parses with `events_in`."""
+    return path.read_bytes()
+
+
 def iter_events(path: Path) -> Iterator[dict[str, Any]]:
+    with path.open('rb') as f:
+        yield from events_in(f)
+
+
+def events_in(session: BinaryIO) -> Iterator[dict[str, Any]]:
     # errors='replace' keeps one malformed byte from ending the read. The plugin
     # writes only valid UTF-8, but a file edited by hand or written by another
     # tool makes no such promise. A line that is not valid JSON is skipped.
-    with path.open(encoding='utf-8', errors='replace') as f:
+    with io.TextIOWrapper(session, encoding='utf-8', errors='replace') as f:
         for raw in f:
             line = raw.strip()
             if not line:

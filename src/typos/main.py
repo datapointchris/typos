@@ -17,6 +17,7 @@ from typos.analyzer import damage_deltas
 from typos.analyzer import damage_scores
 from typos.analyzer import display_bigram
 from typos.analyzer import variance_ns_to_ms
+from typos.cached_session_totals import totals_between
 from typos.config import data_dir
 from typos.reconstructed_sessions import read_sessions
 from typos.reconstructed_sessions import window_between
@@ -159,18 +160,22 @@ def report_cmd(
         )
         return
 
-    # Every window below ends by until_cutoff and opens no earlier than the
-    # earliest of cutoff and the comparison openings. So each file in that span is
-    # read and reconstructed once, and each window selects its sessions from that read.
+    # Every window below but the month ends by until_cutoff and opens no earlier than
+    # read_from. So each file in that span is read and reconstructed once, and each window
+    # selects its sessions from that read. The month needs only its WPM, so the files older
+    # than read_from come in as totals.
     opens = comparison_openings(until_cutoff)
-    reconstructed = read_sessions(None if cutoff is None else min(cutoff, *opens), until_cutoff)
+    read_from = None if cutoff is None else min(cutoff, opens.prior_week)
+    reconstructed = read_sessions(read_from, until_cutoff)
     window = window_between(reconstructed, cutoff, until_cutoff)
     stats = window.bigram_stats()
     scores = damage_scores(stats)
 
     current_week = window_between(reconstructed, opens.week, until_cutoff)
     prior_week = window_between(reconstructed, opens.prior_week, opens.week)
-    month = window_between(reconstructed, opens.month, until_cutoff)
+    month = window_between(reconstructed, opens.month, until_cutoff).totals()
+    if read_from is not None:
+        month += totals_between(opens.month, read_from)
     var_current = current_week.iki_variance()
     var_prior = prior_week.iki_variance()
 
