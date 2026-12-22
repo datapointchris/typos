@@ -140,11 +140,11 @@ def report_cmd(
 
     Examples:
 
-      typos report                          the weekly read: the last 7 days
+      typos report                          today and the 7 days before it
 
       typos report --since 30d --top 20     a month's slow bigrams, past the first 10
 
-      typos report --since 14d --until 7d   the week before last, to compare with this one
+      typos report --since 15d --until 8d   the 8 days before those, to compare
     """
     cutoff, until_cutoff = resolved(since, until, dt.datetime.now().astimezone())
     sessions = list_session_files(since=cutoff, until=until_cutoff)
