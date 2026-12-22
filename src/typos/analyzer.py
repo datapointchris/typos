@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import datetime as dt
 import statistics
 from array import array
 from bisect import bisect_right
@@ -12,12 +11,6 @@ from dataclasses import dataclass
 from dataclasses import field
 from itertools import chain
 from itertools import pairwise
-
-
-def window_end(today: dt.date | None = None) -> dt.date:
-    """The exclusive edge of a window that runs through today, which is tomorrow."""
-    return (today or dt.date.today()) + dt.timedelta(days=1)
-
 
 SPECIAL_TO_CHAR = {
     '<Space>': ' ',

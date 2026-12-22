@@ -98,6 +98,11 @@ def resolved(
     return first, last
 
 
+def window_end(today: dt.date | None = None) -> dt.date:
+    """The exclusive edge of a window that runs through today, which is tomorrow."""
+    return (today or dt.date.today()) + dt.timedelta(days=1)
+
+
 def described(first: dt.date | None, last: dt.date | None) -> str:
     """The days a read covered, both edges inclusive."""
     opening = first.isoformat() if first is not None else 'the first session'

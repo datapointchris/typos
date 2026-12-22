@@ -20,7 +20,6 @@ from typos.analyzer import display_bigram
 from typos.analyzer import reconstruct
 from typos.analyzer import reconstruct_sessions
 from typos.analyzer import variance_ns_to_ms
-from typos.analyzer import window_end
 from typos.config import data_dir
 from typos.storage import days_active
 from typos.storage import files_between
@@ -30,6 +29,7 @@ from typos.window import Since
 from typos.window import Until
 from typos.window import described
 from typos.window import resolved
+from typos.window import window_end
 
 
 def per_session_events(since: dt.date | None = None, until: dt.date | None = None) -> Iterator[Iterator[dict]]:
