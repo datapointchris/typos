@@ -7,6 +7,7 @@ from collections.abc import Iterable
 import typer
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from typos import installed_commit
 from typos import tool_version
@@ -45,14 +46,18 @@ def format_iki_variance(current_ns2: float | None, prior_ns2: float | None) -> s
 
 
 def mistyped_words_table(words: Iterable[WordMisstats]) -> Table:
-    """One row for each word, in the order given."""
+    """One row for each word, in the order given.
+
+    A cell of typed text folds inside its column, so a long URL prints whole. It is a `Text`,
+    so the brackets of a markdown link print as typed rather than being read as a style.
+    """
     table = Table(show_header=True, header_style='bold')
-    table.add_column('word')
+    table.add_column('word', overflow='fold')
     table.add_column('typed', justify='right')
     table.add_column('corrections', justify='right')
     table.add_column('rate', justify='right')
     for w in words:
-        table.add_row(w.word, str(w.typed), str(w.corrections), f'{w.rate * 100:.0f}%')
+        table.add_row(Text(w.word), str(w.typed), str(w.corrections), f'{w.rate * 100:.0f}%')
     return table
 
 
@@ -250,13 +255,13 @@ def problems_cmd(
         counts = Counter((c.wrong, c.right) for c in corrections)
         console.print(f'[bold]top {top} correction pairs[/bold]')
         table = Table(show_header=True, header_style='bold')
-        table.add_column('wrong')
-        table.add_column('right')
+        table.add_column('wrong', overflow='fold')
+        table.add_column('right', overflow='fold')
         table.add_column('count', justify='right')
         for (wrong, right), count in counts.most_common(top):
             table.add_row(
-                display_bigram(wrong) or '(empty)',
-                display_bigram(right) or '(empty)',
+                Text(display_bigram(wrong) or '(empty)'),
+                Text(display_bigram(right) or '(empty)'),
                 str(count),
             )
         console.print(table)
