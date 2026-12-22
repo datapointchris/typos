@@ -14,6 +14,11 @@ from typos.config import sessions_dir
 # `backup-2026-04-26.jsonl` carries no date, and `$` cannot admit a trailing newline.
 DATE_FROM_FILENAME = re.compile(r'(\d{4}-\d{2}-\d{2})\.jsonl')
 
+# Returns the JSON value that opens a string and the index where it ends. A read decodes
+# one line per keystroke. `json.loads` would scan each stripped line for whitespace around
+# the value, and those calls are a large share of what reading a file costs.
+decode_leading_json = json.JSONDecoder().raw_decode
+
 
 def parse_session_date(path: Path) -> dt.date | None:
     m = DATE_FROM_FILENAME.fullmatch(path.name)
@@ -72,9 +77,11 @@ def iter_events(path: Path) -> Iterator[dict[str, Any]]:
             if not line:
                 continue
             try:
-                yield json.loads(line)
+                event, end = decode_leading_json(line)
             except json.JSONDecodeError:
                 continue
+            if end == len(line):
+                yield event
 
 
 def days_active(since: dt.date | None = None, until: dt.date | None = None) -> int:
