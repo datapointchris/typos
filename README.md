@@ -109,8 +109,9 @@ your baseline scores zero. Frequency carries the weight, so a slightly slow bigr
 outranks a very slow one you type twice a year.
 
 A correction is a run of backspaces in insert mode and whatever was typed after it, credited to the
-word being typed. `problems` ranks words by their corrections. `--raw` counts corrections instead
-as pairs of the keys deleted and the keys retyped.
+word being typed. `problems` ranks words by their corrections. `--raw` counts the corrections
+themselves, naming the word, the keys deleted and the keys retyped. The word reads `(empty)` where
+the whole word was deleted and nothing typed in its place.
 
 WPM counts active time only. A gap of five seconds or more between keys is a pause and is left out,
 and five characters count as a word. IKI variance is the spread of the intervals between keys over

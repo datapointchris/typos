@@ -227,7 +227,7 @@ def problems_cmd(
     top: int = typer.Option(10, '--top', help='Number of items to show.'),
     since: Since = None,
     until: Until = None,
-    raw: bool = typer.Option(False, '--raw', help='Show raw (wrong, right) pairs instead of word view.'),
+    raw: bool = typer.Option(False, '--raw', help='Show the keys deleted and retyped in each word, not its rate.'),
 ) -> None:
     """Show your most-mistyped words (or raw correction pairs with --raw).
 
@@ -252,14 +252,16 @@ def problems_cmd(
         return
 
     if raw:
-        counts = Counter((c.wrong, c.right) for c in corrections)
+        counts = Counter((c.word_context, c.wrong, c.right) for c in corrections)
         console.print(f'[bold]top {top} correction pairs[/bold]')
         table = Table(show_header=True, header_style='bold')
+        table.add_column('word', overflow='fold')
         table.add_column('wrong', overflow='fold')
         table.add_column('right', overflow='fold')
         table.add_column('count', justify='right')
-        for (wrong, right), count in counts.most_common(top):
+        for (word, wrong, right), count in counts.most_common(top):
             table.add_row(
+                Text(word or '(empty)'),
                 Text(display_bigram(wrong) or '(empty)'),
                 Text(display_bigram(right) or '(empty)'),
                 str(count),
