@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections import Counter
+from collections.abc import Iterable
 
 import typer
 from rich.console import Console
@@ -9,6 +10,7 @@ from rich.table import Table
 
 from typos import installed_commit
 from typos import tool_version
+from typos.analyzer import WordMisstats
 from typos.analyzer import damage_deltas
 from typos.analyzer import damage_scores
 from typos.analyzer import display_bigram
@@ -40,6 +42,18 @@ def format_iki_variance(current_ns2: float | None, prior_ns2: float | None) -> s
     prior = variance_ns_to_ms(prior_ns2)
     direction = 'down' if current < prior else 'up'
     return f'{current:.0f}ms²  ({direction} from {prior:.0f}ms² last week)'
+
+
+def mistyped_words_table(words: Iterable[WordMisstats]) -> Table:
+    """One row for each word, in the order given."""
+    table = Table(show_header=True, header_style='bold')
+    table.add_column('word')
+    table.add_column('typed', justify='right')
+    table.add_column('corrections', justify='right')
+    table.add_column('rate', justify='right')
+    for w in words:
+        table.add_row(w.word, str(w.typed), str(w.corrections), f'{w.rate * 100:.0f}%')
+    return table
 
 
 ROOT_HELP = """Passive typing analysis from your real prose.
@@ -182,14 +196,7 @@ def report_cmd(
     if words:
         console.print()
         console.print(f'[bold]top {top} mistyped words[/bold]')
-        wtable = Table(show_header=True, header_style='bold')
-        wtable.add_column('word')
-        wtable.add_column('typed', justify='right')
-        wtable.add_column('corrections', justify='right')
-        wtable.add_column('rate', justify='right')
-        for w in words[:top]:
-            wtable.add_row(w.word, str(w.typed), str(w.corrections), f'{w.rate * 100:.0f}%')
-        console.print(wtable)
+        console.print(mistyped_words_table(words[:top]))
 
     # Damage grows with how often a bigram is typed, so the deltas compare two
     # weeks of equal length whatever --since says. Scoring the whole window
@@ -257,11 +264,4 @@ def problems_cmd(
 
     words = window.mistyped_words()
     console.print(f'[bold]top {top} mistyped words[/bold]')
-    table = Table(show_header=True, header_style='bold')
-    table.add_column('word')
-    table.add_column('typed', justify='right')
-    table.add_column('corrections', justify='right')
-    table.add_column('rate', justify='right')
-    for w in words[:top]:
-        table.add_row(w.word, str(w.typed), str(w.corrections), f'{w.rate * 100:.0f}%')
-    console.print(table)
+    console.print(mistyped_words_table(words[:top]))
