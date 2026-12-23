@@ -32,13 +32,18 @@ Since = Annotated[
     typer.Option(
         '--since',
         show_default=DEFAULT_SINCE,
-        help='Read from then: a span like 12h or 2w, a day like 2026-10-01, or an RFC 3339 instant.',
+        help='Read from then: a span like 12h or 2w, a day like 2026-10-01, or an RFC 3339 instant. '
+        'Every day the window touches is read whole.',
     ),
 ]
 
 Until = Annotated[
     str | None,
-    typer.Option('--until', help='Read up to then, in the same forms; a day includes all of it. Through today when omitted.'),
+    typer.Option(
+        '--until',
+        help='Read up to then, in the same forms; a day includes all of it. Through today when omitted. '
+        'Given alone, it reads from the first session.',
+    ),
 ]
 
 
