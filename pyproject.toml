@@ -19,7 +19,6 @@ typos = "typos.main:typos_app"
 
 [dependency-groups]
 dev = [
-    "bandit>=1.7.8",
     "mypy>=1.10.0",
     "pre-commit>=4.3.0",
     "pytest>=8.0.0",
@@ -28,11 +27,6 @@ dev = [
 
 
 # ---------- Tool Configurations ---------- #
-
-
-[tool.bandit]
-exclude_dirs = [".git", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".venv", "tests"]
-skips = ["B404", "B603"]
 
 
 [tool.codespell]
