@@ -91,7 +91,7 @@ stderr_console = Console(stderr=True)
 CHECK_CAPTURE_PANEL = 'Check capture'
 READ_TYPING_PANEL = 'Read your typing'
 
-Top = Annotated[int, typer.Option('--top', help='Rows to show in each list.')]
+Top = Annotated[int, typer.Option('--top', min=0, help='Rows to show in each list.')]
 
 
 def version_callback(asked: bool) -> None:
