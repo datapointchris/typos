@@ -145,7 +145,9 @@ day Neovim loaded the plugin, so a session that runs past midnight stays in the 
 - `key` is in Neovim's `keytrans` notation: `a`, `<Space>`, `<BS>`, `<CR>`, `<C-a>`. A modifier is
   part of the key, never an event of its own. A character outside ASCII, such as `é`, is written
   as itself and counts as typed. A byte that is not valid UTF-8, such as an internal key code
-  leaking past `keytrans`, is written as `<bin:HEX>`, so the line stays valid UTF-8.
+  leaking past `keytrans`, is written as `<bin:HEX>`, so the line stays valid UTF-8. A mouse
+  click is logged too, as a key such as `<LeftMouse>` or `<LeftRelease>`. The analyzer counts no
+  bracketed key as typed but `<Space>`, `<CR>` and `<Tab>`, and reads `<BS>` as a correction.
 - `bufpath` is the buffer's absolute path.
 - `mode` is Neovim's mode string. Only `i` is typing. The analyzer reads insert-mode events, and any
   other event ends the correction in progress.
