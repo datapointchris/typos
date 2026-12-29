@@ -141,6 +141,12 @@ def report_cmd(
 ) -> None:
     """Show typing report — totals and top damaging bigrams.
 
+    A bigram is two keys typed one after the other, and `median ms` is its median interval
+    between them. Its damage is how often you typed it, times the share of that interval spent
+    over your own median across every bigram. A bigram at or under your median scores zero. IKI
+    variance is the spread of the inter-key intervals over the last 7 days, beside the 7 before.
+    A lower number is a steadier rhythm.
+
     The 7-day and 30-day WPM, the variance and the weekly deltas end where `--until` does.
 
     Examples:
