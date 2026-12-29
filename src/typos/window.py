@@ -96,9 +96,17 @@ def resolved(
     end = bound(until, '--until', now, until=True) if until is not None else None
     start = bound(since, '--since', now, until=False) if since is not None else None
     if start is not None and start > now:
-        raise typer.BadParameter(f'{start.isoformat()} is after now, so no session is in it yet', param_hint='--since')
+        raise typer.BadParameter(
+            f'{since!r} opens at {start.isoformat()}, which is after now, so no session is in it yet', param_hint='--since'
+        )
     if start is not None and end is not None and start >= end:
-        raise typer.BadParameter(f'{start.isoformat()} is not before {end.isoformat()}', param_hint='--since')
+        # A --since day opens at its first instant and an --until day runs through its last,
+        # so when the window closes before it opens, the swapped pair opens it before it closes.
+        fix = f'swap them: --since {until} --until {since}' if start > end else 'give --since the larger span'
+        raise typer.BadParameter(
+            f'{since!r} opens at {start.isoformat()}, which is not before --until {until!r} at {end.isoformat()}; {fix}',
+            param_hint='--since',
+        )
     first = start.astimezone().date() if start is not None else None
     last = first_day_from(end) if end is not None and end < now else None
     return first, last
