@@ -181,7 +181,7 @@ def report_cmd(
 
     console.print(f'[bold]typos report — {described(cutoff, until_cutoff)}[/bold]')
     console.print(f'  sessions:     {len(sessions)}')
-    console.print(f'  days active:  {days_active(since=cutoff, until=until_cutoff)}')
+    console.print(f'  days active:  {days_active(sessions)}')
     console.print(f'  total chars:  {window.chars:,}')
     console.print(f'  bigrams:      {len(stats):,}')
     console.print(f'  corrections:  {len(window.corrections)}')

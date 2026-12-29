@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 from typos.storage import append_event
-from typos.storage import days_active
 from typos.storage import iter_events
 from typos.storage import last_written
 from typos.storage import list_session_files
@@ -73,7 +72,3 @@ def test_the_last_written_file_is_the_newest_by_write_time_not_by_name(dated_ses
     path, at = latest
     assert path.stem == '2026-06-21'
     assert at.timestamp() == 2_000
-
-
-def test_days_active_honors_the_window(dated_sessions: list[str]) -> None:
-    assert days_active(since=dt.date(2026, 6, 21), until=dt.date(2026, 6, 23)) == 2

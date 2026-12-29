@@ -96,8 +96,9 @@ def events_in(session: BinaryIO) -> Iterator[dict[str, Any]]:
                 yield event
 
 
-def days_active(since: dt.date | None = None, until: dt.date | None = None) -> int:
-    return len({d for f in list_session_files(since=since, until=until) if (d := parse_session_date(f)) is not None})
+def days_active(files: Iterable[Path]) -> int:
+    """The distinct days among `files`, leaving out a file whose name carries no date."""
+    return len({d for f in files if (d := parse_session_date(f)) is not None})
 
 
 def append_event(event: dict[str, Any], path: Path) -> None:
